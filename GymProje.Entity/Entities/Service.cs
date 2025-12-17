@@ -15,3 +15,5 @@ namespace GymProje.Entity.Entities
         public ICollection<TrainerService> TrainerServices { get; set; } = new List<TrainerService>();
     }
 }
+
+//commit
