@@ -1,25 +1,173 @@
 ﻿@model GymProje.Entity.Entities.AIWorkoutPlan
 
 @{
-    ViewData["Title"] = "Senin Programın";
+    ViewData["Title"] = "Analiz Raporu";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="text-center mb-4">
-                <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
-                <h2 class="mt-2">Programın Hazır!</h2>
-            </div>
+<style>
+    /* Rapor Kartı */
+    .report-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
 
-            <div class="card shadow border-0">
-                <div class="card-body p-5">
-                    @Html.Raw(Model.AIResponse)
+    /* Başlık Alanı (Gradient) */
+    .report-header {
+        background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+        position: relative;
+    }
+
+    .report-icon {
+        font-size: 4rem;
+        margin-bottom: 15px;
+        animation: pulse-animation 2s infinite;
+    }
+
+    /* Rapor İçeriği */
+    .report-body {
+        padding: 50px;
+        background: #fff;
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: #333;
+    }
+
+    /* Gemini'den Gelen HTML'i Süsleme */
+    .ai-content h3 {
+        color: #4e54c8;
+        font-weight: 800;
+        margin-top: 35px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #f0f2f5;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .ai-content ul {
+        list-style: none;
+        padding-left: 10px;
+    }
+
+    .ai-content li {
+        margin-bottom: 15px;
+        padding-left: 35px;
+        position: relative;
+    }
+
+        .ai-content li::before {
+            content: '\f058'; /* FontAwesome onay ikonu */
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            color: #28a745;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 1.2rem;
+        }
+
+    .ai-content strong {
+        color: #2c3e50;
+        font-weight: 700;
+    }
+
+    .ai-content p {
+        margin-bottom: 1.5rem;
+    }
+
+    /* Buton Alanı */
+    .report-footer {
+        background: #f8f9fa;
+        padding: 30px;
+        border-top: 1px solid #eee;
+    }
+
+    /* DÜZELTME: @@ işareti kullanıldı */
+    @@keyframes pulse-animation {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* DÜZELTME: @@ işareti kullanıldı */
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .report-card, .report-card * {
+            visibility: visible;
+        }
+
+        .report-card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            box-shadow: none;
+        }
+
+        .report-footer {
+            display: none;
+        }
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="card report-card">
+
+                <div class="report-header">
+                    <i class="fas fa-brain report-icon"></i>
+                    <h2 class="fw-bold mb-2">Kişisel Gelişim Raporunuz</h2>
+                    <p class="mb-0 opacity-75" style="font-size: 1.1rem;">Yapay zeka tarafından vücut analiziniz ve hedefleriniz doğrultusunda hazırlanmıştır.</p>
+                    <div class="mt-4 badge bg-white text-primary rounded-pill px-4 py-2 shadow-sm">
+                        <i class="far fa-calendar-alt me-2"></i> Oluşturulma Tarihi: @Model.CreatedDate.ToString("dd MMMM yyyy, HH:mm")
+                    </div>
                 </div>
-                <div class="card-footer bg-white text-center">
-                    <a href="/" class="btn btn-outline-primary">Ana Sayfaya Dön</a>
-                    <a href="/AI/Index" class="btn btn-outline-dark">Yeni Sorgu Yap</a>
+
+                <div class="card-body report-body">
+
+                    <div class="alert alert-light border-start border-4 border-primary shadow-sm mb-5">
+                        <h6 class="fw-bold text-primary mb-2"><i class="fas fa-info-circle me-2"></i>Analiz Girdileri</h6>
+                        <p class="mb-0 small text-muted">@Model.UserPrompt</p>
+                    </div>
+
+                    <div class="ai-content">
+                        @Html.Raw(Model.AIResponse)
+                    </div>
+
                 </div>
+
+                <div class="card-footer report-footer text-center">
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <a href="/AI/Index" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm">
+                            <i class="fas fa-redo-alt me-2"></i> Yeni Analiz Başlat
+                        </a>
+                        <a href="/AI/History" class="btn btn-outline-secondary btn-lg rounded-pill px-4 fw-bold">
+                            <i class="fas fa-history me-2"></i> Geçmiş Raporlar
+                        </a>
+                        <button onclick="window.print()" class="btn btn-outline-dark btn-lg rounded-pill px-4 fw-bold">
+                            <i class="fas fa-print me-2"></i> Raporu Yazdır
+                        </button>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>

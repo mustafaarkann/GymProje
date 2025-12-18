@@ -16,4 +16,3 @@ namespace GymProje.Entity.Entities
     }
 }
 
-//commit
