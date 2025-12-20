@@ -3,96 +3,244 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Gym Admin Paneli</title>
+    <title>@ViewData["Title"] - COMMAND CENTER</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        /* Admin Paneli İçin Basit Stil Ayarları */
-        body { min-height: 100vh; display: flex; flex-direction: column; }
-        .wrapper { display: flex; width: 100%; flex: 1; }
-        #sidebar { min-width: 250px; max-width: 250px; background: #343a40; color: #fff; transition: all 0.3s; }
-        #sidebar .sidebar-header { padding: 20px; background: #212529; }
-        #sidebar ul.components { padding: 20px 0; }
-        #sidebar ul li a { padding: 10px 20px; font-size: 1.1em; display: block; color: #adb5bd; text-decoration: none; }
-        #sidebar ul li a:hover { color: #fff; background: #495057; }
-        #sidebar ul li.active > a { color: #fff; background: #0d6efd; }
-        #content { width: 100%; padding: 20px; background-color: #f8f9fa; }
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #0aff0a;
+            --neon-red: #ff003c;
+            --bg-dark: #050505;
+            --panel-bg: rgba(20, 20, 30, 0.9);
+            --border-color: rgba(0, 243, 255, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0e0e0;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Arka Plan Izgarası */
+        .cyber-grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(188, 19, 254, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Sidebar Tasarımı */
+        .wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+            min-height: 100vh;
+        }
+
+        #sidebar {
+            min-width: 260px;
+            max-width: 260px;
+            background: rgba(10, 10, 15, 0.95);
+            border-right: 1px solid var(--border-color);
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .sidebar-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: #fff;
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px var(--neon-blue);
+            letter-spacing: 1px;
+        }
+
+        #sidebar ul.components {
+            padding: 20px 0;
+        }
+
+        #sidebar ul li a {
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: 0.3s;
+        }
+
+            #sidebar ul li a:hover, #sidebar ul li a.active {
+                color: #fff;
+                background: linear-gradient(90deg, rgba(0, 243, 255, 0.1), transparent);
+                border-left-color: var(--neon-blue);
+                text-shadow: 0 0 8px var(--neon-blue);
+            }
+
+            #sidebar ul li a i {
+                width: 30px;
+                text-align: center;
+                margin-right: 10px;
+            }
+
+        /* İçerik Alanı */
+        #content {
+            width: 100%;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Navbar */
+        .cyber-navbar {
+            background: rgba(10, 10, 15, 0.8);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 15px 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        .user-badge {
+            border: 1px solid var(--neon-purple);
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: var(--neon-purple);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.2);
+        }
+
+        .btn-logout {
+            color: var(--neon-red);
+            border: 1px solid var(--neon-red);
+            background: transparent;
+            transition: 0.3s;
+        }
+
+            .btn-logout:hover {
+                background: var(--neon-red);
+                color: #fff;
+                box-shadow: 0 0 15px var(--neon-red);
+            }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--neon-blue);
+            }
+
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
-        <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1 ps-3">💪 GYM PROJE - YÖNETİM PANELİ</span>
-            <div class="d-flex">
-                <a href="/Account/Logout" class="btn btn-outline-danger btn-sm">
-                    <i class="fas fa-sign-out-alt"></i> Çıkış Yap
-                </a>
-            </div>
-        </div>
-    </nav>
+    <div class="cyber-grid-bg"></div>
 
     <div class="wrapper">
         <nav id="sidebar">
             <div class="sidebar-header">
-                <h3>Menü</h3>
+                <div class="sidebar-brand">
+                    <i class="fas fa-microchip me-2"></i>GYM PRO<br>
+                    <span style="font-size: 0.7rem; color:var(--neon-blue); letter-spacing: 3px;">SYSTEM ADMIN</span>
+                </div>
             </div>
 
             <ul class="list-unstyled components">
                 <li>
-                    <a href="/Admin/Dashboard">
-                        <i class="fas fa-tachometer-alt me-2"></i> Ana Sayfa
+                    <a href="/Admin/Dashboard" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <i class="fas fa-tachometer-alt"></i> KOMUTA MERKEZİ
                     </a>
                 </li>
                 <li>
-                    <a href="/Admin/Gym">
-                        <i class="fas fa-building me-2"></i> Salonlar
+                    <a href="/Admin/Gym" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Gym" ? "active" : "")">
+                        <i class="fas fa-building"></i> ÜS YÖNETİMİ (GYM)
                     </a>
                 </li>
                 <li>
-                    <a href="/Admin/Trainer">
-                        <i class="fas fa-dumbbell me-2"></i> Antrenörler
+                    <a href="/Admin/Trainer" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Trainer" ? "active" : "")">
+                        <i class="fas fa-users-cog"></i> PERSONEL (PT)
                     </a>
                 </li>
                 <li>
-                    <a href="/Admin/Service">
-                        <i class="fas fa-list me-2"></i> Hizmetler
+                    <a href="/Admin/Service" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Service" ? "active" : "")">
+                        <i class="fas fa-cubes"></i> PROTOKOLLER
                     </a>
                 </li>
                 <li>
-                    <a href="/Admin/Appointment">
-                        <i class="fas fa-calendar-check me-2"></i> Randevular
+                    <a href="/Admin/Appointment" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Appointment" ? "active" : "")">
+                        <i class="fas fa-calendar-check"></i> OPERASYONLAR
                     </a>
                 </li>
                 <li>
-                    <a href="/Admin/GymService">
-                        <i class="fas fa-tags me-2"></i> Fiyatlandırma
-                    </a>
-                </li>
-                <hr class="text-white" />
-                <li>
-                    <a href="/">
-                        <i class="fas fa-globe me-2"></i> Siteye Git
+                    <a href="/Admin/GymService" class="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "GymService" ? "active" : "")">
+                        <i class="fas fa-tags"></i> FİYATLANDIRMA
                     </a>
                 </li>
             </ul>
         </nav>
 
         <div id="content">
-            <div class="container-fluid">
-                @if (TempData["Success"] != null)
-                {
-                    <div class="alert alert-success">@TempData["Success"]</div>
-                }
-                @if (TempData["Error"] != null)
-                {
-                    <div class="alert alert-danger">@TempData["Error"]</div>
-                }
+            <nav class="cyber-navbar">
+                <div class="user-badge">
+                    <i class="fas fa-user-shield me-2"></i> YÖNETİCİ MODU AKTİF
+                </div>
+                <div class="d-flex gap-3">
+                    <a href="/" class="btn btn-outline-light btn-sm" style="border-color: var(--neon-blue); color: var(--neon-blue);">
+                        <i class="fas fa-globe me-2"></i> SİTEYE DÖN
+                    </a>
+                    <a href="/Account/Logout" class="btn btn-sm btn-logout">
+                        <i class="fas fa-power-off me-2"></i> ÇIKIŞ
+                    </a>
+                </div>
+            </nav>
 
-                @RenderBody()
-            </div>
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success bg-dark text-success border-success mb-4" style="border:1px solid var(--neon-green); box-shadow: 0 0 10px rgba(10, 255, 10, 0.2);">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger bg-dark text-danger border-danger mb-4" style="border:1px solid var(--neon-red); box-shadow: 0 0 10px rgba(255, 0, 60, 0.2);">
+                    <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+                </div>
+            }
+
+            @RenderBody()
         </div>
     </div>
 

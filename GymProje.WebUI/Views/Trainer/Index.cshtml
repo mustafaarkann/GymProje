@@ -4,81 +4,241 @@
     ViewData["Title"] = "Eğitmen Bul";
 }
 
-<div class="container mt-5">
+<style>
+    /* --- EĞİTMEN SAYFASI CYBER STİLLERİ --- */
 
-    <div class="text-center mb-5">
-        <h6 class="text-primary fw-bold text-uppercase ls-2">KADROMUZ</h6>
-        <h2 class="fw-bold display-5">Size En Uygun Eğitmeni Bulun</h2>
-        <p class="text-muted col-md-8 mx-auto">
-            Hedeflerinize ulaşmak için uzmanlık alanına veya isme göre arama yapabilirsiniz.
-        </p>
+    /* Arama Paneli */
+    .filter-panel {
+        background: rgba(15, 15, 25, 0.9);
+        border: 1px solid var(--neon-blue);
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 50px;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-label {
+        color: var(--neon-blue);
+        font-family: 'Orbitron', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+    }
+
+    .form-select {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid #444;
+        color: #fff;
+        border-radius: 5px;
+        padding: 12px;
+        font-family: 'Rajdhani', sans-serif;
+    }
+
+        .form-select:focus {
+            background: rgba(0, 0, 0, 0.7);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.3);
+            color: #fff;
+        }
+
+    .btn-search {
+        background: linear-gradient(45deg, var(--neon-blue), #008b8b);
+        color: #000;
+        border: none;
+        width: 100%;
+        padding: 12px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: bold;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+    }
+
+        .btn-search:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.6);
+        }
+
+    /* Antrenör Kartı */
+    .trainer-card {
+        background: rgba(20, 20, 30, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        overflow: hidden;
+        transition: 0.4s;
+        position: relative;
+        height: 100%;
+    }
+
+        .trainer-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.4);
+        }
+
+    /* Resim Alanı */
+    .card-img-wrapper {
+        height: 350px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .card-img-top {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.5s;
+        filter: grayscale(20%); /* Hafif siyah beyaz */
+    }
+
+    .trainer-card:hover .card-img-top {
+        transform: scale(1.1);
+        filter: grayscale(0%); /* Hoverda renklenir */
+    }
+
+    /* Salon Etiketi */
+    .gym-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: var(--neon-blue);
+        color: #000;
+        font-weight: bold;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+        z-index: 2;
+        text-transform: uppercase;
+    }
+
+    .card-body {
+        padding: 25px;
+        text-align: center;
+        background: linear-gradient(180deg, rgba(20,20,30,0) 0%, rgba(0,0,0,0.8) 100%);
+    }
+
+    .trainer-name {
+        color: #fff;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.4rem;
+        margin-bottom: 5px;
+    }
+
+    .specialty-badge {
+        display: inline-block;
+        border: 1px solid var(--neon-purple);
+        color: var(--neon-purple);
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+    }
+
+    .btn-appointment {
+        background: transparent;
+        border: 1px solid #fff;
+        color: #fff;
+        padding: 10px 20px;
+        width: 100%;
+        border-radius: 50px;
+        transition: 0.3s;
+        text-transform: uppercase;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+        .btn-appointment:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+    /* Başlık */
+    .page-title {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+        .page-title h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-blue);
+            text-transform: uppercase;
+        }
+</style>
+
+<div class="container mt-4">
+
+    <div class="page-title">
+        <h1>KADROYU KEŞFET</h1>
+        <p class="text-white-50">Sınırlarını zorlaman için en iyi mentoru seç.</p>
     </div>
 
-    <div class="card shadow-sm border-0 mb-5 bg-light">
-        <div class="card-body p-4">
-            <form asp-action="Index" method="get">
-                <div class="row align-items-end">
+    <div class="filter-panel">
+        <form asp-action="Index" method="get">
+            <div class="row align-items-end">
 
-                    <div class="col-md-5 mb-3 mb-md-0">
-                        <label class="form-label fw-bold text-muted small text-uppercase">Uzmanlık Alanı</label>
-                        <select name="specialty" class="form-select form-select-lg shadow-sm" asp-items="ViewBag.Specialties">
-                            <option value="">-- Tümü --</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-5 mb-3 mb-md-0">
-                        <label class="form-label fw-bold text-muted small text-uppercase">Eğitmen Seçiniz</label>
-                        <select name="trainerId" class="form-select form-select-lg shadow-sm" asp-items="ViewBag.Trainers">
-                            <option value="">-- Tümü --</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-2">
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg shadow fw-bold">
-                                <i class="fas fa-search me-2"></i> Ara
-                            </button>
-                        </div>
-                    </div>
+                <div class="col-md-5 mb-3 mb-md-0">
+                    <label class="form-label">UZMANLIK ALANI</label>
+                    <select name="specialty" class="form-select" asp-items="ViewBag.Specialties">
+                        <option value="">-- TÜMÜ --</option>
+                    </select>
                 </div>
 
-                <div class="text-end mt-2">
-                    <a href="/Trainer/Index" class="text-decoration-none small text-muted">
-                        <i class="fas fa-sync-alt me-1"></i> Filtreleri Temizle
-                    </a>
+                <div class="col-md-5 mb-3 mb-md-0">
+                    <label class="form-label">EĞİTMEN SEÇİNİZ</label>
+                    <select name="trainerId" class="form-select" asp-items="ViewBag.Trainers">
+                        <option value="">-- TÜMÜ --</option>
+                    </select>
                 </div>
-            </form>
-        </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-search">
+                        ARA <i class="fas fa-search ms-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-end mt-3">
+                <a href="/Trainer/Index" class="text-decoration-none" style="color: rgba(255,255,255,0.5); font-size: 0.9rem;">
+                    <i class="fas fa-sync-alt me-1"></i> FİLTRELERİ TEMİZLE
+                </a>
+            </div>
+        </form>
     </div>
 
     <div class="row row-cols-1 row-cols-md-3 g-4">
         @foreach (var item in Model)
         {
             <div class="col">
-                <div class="card h-100 border-0 shadow-sm hover-card">
-                    <div class="position-relative" style="height: 300px; overflow: hidden;">
+                <div class="trainer-card">
+
+                    <div class="card-img-wrapper">
+                        <div class="gym-badge">
+                            <i class="fas fa-map-marker-alt me-1"></i> @item.Gym?.Name
+                        </div>
+
                         @if (!string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "no-image.png")
                         {
-                            <img src="/img/trainers/@item.ImageUrl" class="card-img-top h-100 w-100" style="object-fit: cover;" alt="@item.FullName">
+                            <img src="/img/trainers/@item.ImageUrl" class="card-img-top" alt="@item.FullName">
                         }
                         else
                         {
-                            <img src="https://via.placeholder.com/400x500?text=Antrenor" class="card-img-top h-100 w-100" style="object-fit: cover;">
+                            <img src="https://via.placeholder.com/400x500?text=CYBER+TRAINER" class="card-img-top">
                         }
-
-                        <span class="position-absolute top-0 end-0 bg-warning text-dark px-3 py-2 fw-bold small m-3 rounded-pill shadow">
-                            <i class="fas fa-map-marker-alt me-1"></i> @item.Gym?.Name
-                        </span>
                     </div>
 
-                    <div class="card-body text-center p-4">
-                        <h5 class="card-title fw-bold mb-1">@item.FullName</h5>
-                        <span class="badge bg-primary bg-opacity-10 text-primary mb-3 px-3 py-2 rounded-pill">@item.Specialty</span>
+                    <div class="card-body">
+                        <h5 class="trainer-name">@item.FullName</h5>
+                        <span class="specialty-badge">@item.Specialty</span>
 
-                        <hr class="opacity-10 my-3">
-
-                        <a href="/Appointment/Make?trainerId=@item.Id" class="btn btn-outline-dark w-100 rounded-pill fw-bold">
-                            Randevu Al <i class="fas fa-arrow-right ms-2"></i>
+                        <a href="/Appointment/Make?trainerId=@item.Id" class="btn btn-appointment">
+                            RANDEVU AL <i class="fas fa-chevron-right ms-2"></i>
                         </a>
                     </div>
                 </div>
@@ -88,24 +248,13 @@
         @if (!Model.Any())
         {
             <div class="col-12">
-                <div class="alert alert-warning text-center p-5 rounded-3 shadow-sm">
-                    <i class="fas fa-search-minus fa-3x mb-3"></i>
-                    <h4>Sonuç Bulunamadı</h4>
-                    <p>Aradığınız kriterlere uygun eğitmen bulunmamaktadır. Lütfen filtreleri değiştirin.</p>
-                    <a href="/Trainer/Index" class="btn btn-outline-dark mt-2">Tüm Eğitmenleri Göster</a>
+                <div class="text-center p-5" style="border: 1px dashed rgba(255,255,255,0.2); border-radius: 15px;">
+                    <i class="fas fa-robot fa-4x mb-3 text-secondary"></i>
+                    <h3 class="text-white">SONUÇ BULUNAMADI</h3>
+                    <p class="text-white-50">Aradığınız kriterlere uygun eğitmen sistemde yok.</p>
+                    <a href="/Trainer/Index" class="btn btn-outline-light mt-2">TÜM EĞİTMENLERİ GÖSTER</a>
                 </div>
             </div>
         }
     </div>
 </div>
-
-<style>
-    .hover-card {
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-        .hover-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
-        }
-</style>

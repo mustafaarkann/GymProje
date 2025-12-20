@@ -1,26 +1,159 @@
 ﻿@model IEnumerable<GymProje.Entity.Entities.Trainer>
 
 @{
-    ViewData["Title"] = "Antrenör Listesi";
+    ViewData["Title"] = "Personel (PT) Yönetimi";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="card shadow mb-4">
-    <div class="card-header py-3 d-flex justify-content-between align-items-center">
-        <h6 class="m-0 font-weight-bold text-primary">Antrenör Kadrosu</h6>
-        <a asp-action="Create" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus"></i> Yeni Antrenör Ekle
+<style>
+    .cyber-card {
+        background: rgba(10, 15, 25, 0.9);
+        border: 1px solid var(--neon-purple);
+        box-shadow: 0 0 20px rgba(188, 19, 254, 0.1);
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .cyber-card-header {
+        background: rgba(188, 19, 254, 0.1);
+        border-bottom: 1px solid var(--neon-purple);
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header-title {
+        font-family: 'Orbitron', sans-serif;
+        color: #fff;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    .btn-cyber-add {
+        background: transparent;
+        border: 1px solid var(--neon-green);
+        color: var(--neon-green);
+        padding: 8px 20px;
+        font-family: 'Orbitron', sans-serif;
+        text-transform: uppercase;
+        transition: 0.3s;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+        .btn-cyber-add:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+    /* Tablo Stilleri */
+    .table-cyber {
+        width: 100%;
+        color: #ddd;
+        margin-bottom: 0;
+    }
+
+        .table-cyber th {
+            background: rgba(0,0,0,0.5);
+            color: var(--neon-purple);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px;
+        }
+
+        .table-cyber td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: middle;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        .table-cyber tr:hover td {
+            background: rgba(188, 19, 254, 0.05);
+            color: #fff;
+        }
+
+    /* Avatar Stili */
+    .trainer-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--neon-blue);
+        box-shadow: 0 0 10px var(--neon-blue);
+        transition: 0.3s;
+    }
+
+        .trainer-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+    /* Rozetler */
+    .badge-gym {
+        background: rgba(0, 243, 255, 0.1);
+        color: var(--neon-blue);
+        border: 1px solid var(--neon-blue);
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.8rem;
+    }
+
+    /* Butonlar */
+    .action-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        padding: 5px 10px;
+        transition: 0.3s;
+        border-radius: 5px;
+    }
+
+    .btn-edit {
+        color: var(--neon-purple);
+        border-color: var(--neon-purple);
+    }
+
+        .btn-edit:hover {
+            background: var(--neon-purple);
+            color: #fff;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+    .btn-delete {
+        color: var(--neon-red);
+        border-color: var(--neon-red);
+    }
+
+        .btn-delete:hover {
+            background: var(--neon-red);
+            color: #fff;
+            box-shadow: 0 0 10px var(--neon-red);
+        }
+
+</style>
+
+<div class="cyber-card">
+    <div class="cyber-card-header">
+        <h4 class="header-title"><i class="fas fa-users-cog me-2"></i>ANTRENÖR KADROSU</h4>
+        <a asp-action="Create" class="btn-cyber-add">
+            <i class="fas fa-user-plus me-2"></i> YENİ PERSONEL
         </a>
     </div>
-    <div class="card-body">
-        <table class="table table-bordered align-middle table-hover">
-            <thead class="table-dark">
+
+    <div class="table-responsive">
+        <table class="table table-cyber">
+            <thead>
                 <tr>
-                    <th>Fotoğraf</th>
-                    <th>Ad Soyad</th>
-                    <th>Uzmanlık</th>
-                    <th>Çalıştığı Şube</th>
-                    <th>İşlemler</th>
+                    <th>FOTOĞRAF</th>
+                    <th>AD SOYAD</th>
+                    <th>UZMANLIK ALANI</th>
+                    <th>GÖREV YERİ (ŞUBE)</th>
+                    <th class="text-end">İŞLEMLER</th>
                 </tr>
             </thead>
             <tbody>
@@ -30,26 +163,44 @@
                         <td style="width: 100px;">
                             @if (!string.IsNullOrEmpty(item.ImageUrl) && item.ImageUrl != "no-image.png")
                             {
-                                <img src="/img/trainers/@item.ImageUrl" class="rounded-circle" width="60" height="60" style="object-fit:cover;" />
+                                <img src="/img/trainers/@item.ImageUrl" class="trainer-avatar" alt="@item.FullName" />
                             }
                             else
                             {
-                                <span class="badge bg-secondary">Resim Yok</span>
+                                <div class="trainer-avatar d-flex align-items-center justify-content-center bg-dark text-muted">
+                                    <i class="fas fa-user"></i>
+                                </div>
                             }
                         </td>
-                        <td><strong>@item.FullName</strong></td>
-                        <td>@item.Specialty</td>
+                        <td class="fw-bold" style="color:#fff;">@item.FullName</td>
+                        <td><i class="fas fa-medal text-warning me-2"></i>@item.Specialty</td>
                         <td>
-                            <span class="badge bg-info text-dark">@item.Gym?.Name</span>
+                            @if (item.Gym != null)
+                            {
+                                <span class="badge-gym">@item.Gym.Name</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">- Atanmamış -</span>
+                            }
                         </td>
-                        <td>
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm text-dark me-2" title="Düzenle">
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn btn-edit me-2" title="Düzenle">
                                 <i class="fas fa-edit"></i>
                             </a>
-
-                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" onclick="...">
-                                <i class="fas fa-trash"></i>
+                            <a href="javascript:void(0);" onclick="confirmDelete(@item.Id)" class="action-btn btn-delete" title="Sil">
+                                <i class="fas fa-trash-alt"></i>
                             </a>
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-user-slash fa-3x mb-3" style="color:rgba(255,255,255,0.2)"></i>
+                            <p class="text-muted">Kayıtlı personel bulunamadı.</p>
                         </td>
                     </tr>
                 }
@@ -57,3 +208,27 @@
         </table>
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmDelete(id) {
+            Swal.fire({
+                title: 'PERSONEL SİLİNECEK',
+                text: "Bu antrenör kaydını kalıcı olarak silmek üzeresiniz. Onaylıyor musunuz?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff003c',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'EVET, SİL!',
+                cancelButtonText: 'İPTAL',
+                background: '#1a1a2e',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/Admin/Trainer/Delete/' + id;
+                }
+            })
+        }
+    </script>
+}

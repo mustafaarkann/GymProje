@@ -1,56 +1,190 @@
 ﻿@model IEnumerable<GymProje.Entity.Entities.Gym>
 
 @{
-    ViewData["Title"] = "Salon Listesi";
+    ViewData["Title"] = "Üs Yönetimi";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="card shadow mb-4">
-    <div class="card-header py-3 d-flex justify-content-between align-items-center">
-        <h6 class="m-0 font-weight-bold text-primary">Spor Salonları</h6>
-        <a asp-action="Create" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus"></i> Yeni Salon Ekle
+<style>
+    .cyber-card {
+        background: rgba(10, 15, 25, 0.9);
+        border: 1px solid var(--neon-blue);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .cyber-card-header {
+        background: rgba(0, 243, 255, 0.1);
+        border-bottom: 1px solid var(--neon-blue);
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header-title {
+        font-family: 'Orbitron', sans-serif;
+        color: #fff;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    .btn-cyber-add {
+        background: transparent;
+        border: 1px solid var(--neon-green);
+        color: var(--neon-green);
+        padding: 8px 20px;
+        font-family: 'Orbitron', sans-serif;
+        text-transform: uppercase;
+        transition: 0.3s;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+        .btn-cyber-add:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+    /* Tablo Stilleri */
+    .table-cyber {
+        width: 100%;
+        color: #ddd;
+        margin-bottom: 0;
+    }
+
+        .table-cyber th {
+            background: rgba(0,0,0,0.5);
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px;
+        }
+
+        .table-cyber td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: middle;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        .table-cyber tr:hover td {
+            background: rgba(0, 243, 255, 0.05);
+            color: #fff;
+        }
+
+    /* Butonlar */
+    .action-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        padding: 5px 10px;
+        transition: 0.3s;
+        border-radius: 5px;
+    }
+
+    .btn-edit {
+        color: var(--neon-purple);
+        border-color: var(--neon-purple);
+    }
+
+        .btn-edit:hover {
+            background: var(--neon-purple);
+            color: #fff;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+    .btn-delete {
+        color: var(--neon-red);
+        border-color: var(--neon-red);
+    }
+
+        .btn-delete:hover {
+            background: var(--neon-red);
+            color: #fff;
+            box-shadow: 0 0 10px var(--neon-red);
+        }
+
+</style>
+
+<div class="cyber-card">
+    <div class="cyber-card-header">
+        <h4 class="header-title"><i class="fas fa-building me-2"></i>AKTİF SPOR SALONLARI</h4>
+        <a asp-action="Create" class="btn-cyber-add">
+            <i class="fas fa-plus-square me-2"></i> YENİ SALON TANIMLA
         </a>
     </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover" width="100%" cellspacing="0">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Salon Adı</th>
-                        <th>Adres</th>
-                        <th>Açılış</th>
-                        <th>Kapanış</th>
-                        <th>İşlemler</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td><strong>@item.Name</strong></td>
-                            <td>@item.Address</td>
-                            <td>@item.OpeningTime.ToString(@"hh\:mm")</td>
-                            <td>@item.ClosingTime.ToString(@"hh\:mm")</td>
-                            <td>
-                                <a asp-action="Delete" asp-route-id="@item.Id"
-                                   class="btn btn-danger btn-sm"
-                                   onclick="return confirm('Bu salonu silmek istediğinize emin misiniz?');">
-                                    <i class="fas fa-trash"></i> Sil
-                                </a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm text-dark me-2"><i class="fas fa-edit"></i></a>
-                            </td>
-                        </tr>
-                    }
 
-                    @if (!Model.Any())
-                    {
-                        <tr>
-                            <td colspan="5" class="text-center text-muted">Henüz kayıtlı bir salon yok.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+    <div class="table-responsive">
+        <table class="table table-cyber">
+            <thead>
+                <tr>
+                    <th>SALON ADI</th>
+                    <th>KONUM / ADRES</th>
+                    <th>AÇILIŞ</th>
+                    <th>KAPANIŞ</th>
+                    <th class="text-end">OPERASYONLAR</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold" style="color:white; font-size:1.2rem;">@item.Name</td>
+                        <td><i class="fas fa-map-marker-alt text-muted me-2"></i>@item.Address</td>
+                        <td style="color:var(--neon-green)">@item.OpeningTime.ToString(@"hh\:mm")</td>
+                        <td style="color:var(--neon-red)">@item.ClosingTime.ToString(@"hh\:mm")</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn btn-edit me-2" title="Düzenle">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" onclick="confirmDelete(@item.Id)" class="action-btn btn-delete" title="Sil">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-folder-open fa-3x mb-3" style="color:rgba(255,255,255,0.2)"></i>
+                            <p class="text-muted">Sistemde kayıtlı veri bulunamadı.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function confirmDelete(id) {
+            Swal.fire({
+                title: 'İMHA ONAYI',
+                text: "Bu salon kaydını kalıcı olarak silmek üzeresiniz. Onaylıyor musunuz?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff003c',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'EVET, SİL!',
+                cancelButtonText: 'İPTAL',
+                background: '#1a1a2e',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Onay verilirse silme linkine git
+                    window.location.href = '/Admin/Gym/Delete/' + id;
+                }
+            })
+        }
+    </script>
+}

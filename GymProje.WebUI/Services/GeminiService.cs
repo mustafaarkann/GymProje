@@ -6,19 +6,26 @@ namespace GymProje.WebUI.Services
 {
     public class GeminiService
     {
-        // 1. API KEY'İNİ BURAYA YAPIŞTIR (Boşluk olmasın!)
-        private readonly string _apiKey = "AIzaSyBmgfdlBNqwXxxOv3Uf2y7GDsaKzFcI6Vg";
-
         private readonly HttpClient _httpClient;
+        private readonly string _apiKey;
 
-        public GeminiService(HttpClient httpClient)
+        // Constructor'ı güncelledik: Anahtarı kodun içinden değil, ayar dosyasından okuyor.
+        public GeminiService(HttpClient httpClient, IConfiguration configuration)
         {
             _httpClient = httpClient;
+
+            // Anahtarı appsettings.json dosyasındaki "Gemini:ApiKey" kısmından alıyor
+            _apiKey = configuration["Gemini:ApiKey"];
+
+            if (string.IsNullOrEmpty(_apiKey))
+            {
+                throw new Exception("API Key bulunamadı! Lütfen appsettings.json dosyasını kontrol edin.");
+            }
         }
 
         public async Task<string> AnalyzeAsync(string userPrompt, IFormFile? imageFile)
         {
-            // GÜNCELLEME BURADA: Senin listendeki EN GÜNCEL modeli seçtik: 'gemini-2.5-flash'
+            // İSTEĞİN ÜZERİNE: Model sürümü 'gemini-2.5-flash' olarak ayarlandı
             var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={_apiKey}";
 
             var parts = new List<object>();
@@ -39,7 +46,7 @@ namespace GymProje.WebUI.Services
                     {
                         inline_data = new
                         {
-                            mime_type = "image/jpeg",
+                            mime_type = imageFile.ContentType,
                             data = base64Image
                         }
                     });
@@ -64,13 +71,15 @@ namespace GymProje.WebUI.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    var result = JsonSerializer.Deserialize<GeminiResponse>(responseString);
-                    return result?.Candidates?[0]?.Content?.Parts?[0]?.Text ?? "Cevap boş döndü.";
+                    // Büyük/Küçük harf duyarlılığını kaldırdık
+                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                    var result = JsonSerializer.Deserialize<GeminiResponse>(responseString, options);
+
+                    return result?.Candidates?[0]?.Content?.Parts?[0]?.Text ?? "Yapay zeka boş bir cevap döndürdü.";
                 }
                 else
                 {
-                    // Hata olursa mesajı görelim
-                    return $"API HATASI! Kod: {response.StatusCode} | Mesaj: {responseString}";
+                    return $"API HATASI! Kod: {response.StatusCode} | Detay: {responseString}";
                 }
             }
             catch (Exception ex)
@@ -84,21 +93,21 @@ namespace GymProje.WebUI.Services
     public class GeminiResponse
     {
         [JsonPropertyName("candidates")]
-        public List<Candidate> Candidates { get; set; }
+        public List<Candidate>? Candidates { get; set; }
     }
     public class Candidate
     {
         [JsonPropertyName("content")]
-        public Content Content { get; set; }
+        public Content? Content { get; set; }
     }
     public class Content
     {
         [JsonPropertyName("parts")]
-        public List<Part> Parts { get; set; }
+        public List<Part>? Parts { get; set; }
     }
     public class Part
     {
         [JsonPropertyName("text")]
-        public string Text { get; set; }
+        public string? Text { get; set; }
     }
 }

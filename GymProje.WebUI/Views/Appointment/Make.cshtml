@@ -1,60 +1,252 @@
 ﻿@{
-    ViewData["Title"] = "Randevu Al";
+    ViewData["Title"] = "Randevu Oluştur";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow border-0">
-                <div class="card-header bg-primary text-white text-center">
-                    <h4>Randevu Oluştur</h4>
-                </div>
-                <div class="card-body p-4">
+<style>
+    /* --- RANDEVU EKRANI CYBER STİLLERİ --- */
 
-                    <div class="alert alert-light border text-center mb-4">
-                        <h5 class="mb-1 text-primary">@ViewBag.TrainerName</h5>
-                        <small class="text-muted">@ViewBag.GymName</small>
-                    </div>
+    .appointment-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+    }
 
-                    @if (ViewBag.Error != null)
-                    {
-                        <div class="alert alert-danger">
-                            <i class="fas fa-exclamation-circle"></i> @ViewBag.Error
-                        </div>
-                    }
+    .cyber-form-card {
+        background: rgba(15, 15, 25, 0.95);
+        border: 1px solid var(--neon-blue);
+        border-top: 3px solid var(--neon-purple);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 40px;
+        width: 100%;
+        max-width: 600px;
+        position: relative;
+        backdrop-filter: blur(10px);
+    }
 
-                    <form asp-action="Make" method="post">
-                        <input type="hidden" name="trainerId" value="@ViewBag.TrainerId" />
+    /* Köşe Süsleri */
+    .corner-decor {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        border: 2px solid var(--neon-purple);
+        transition: 0.3s;
+    }
 
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Almak İstediğiniz Hizmet</label>
-                            <select name="gymServiceId" class="form-select" asp-items="ViewBag.Services" required>
-                                <option value="">-- Hizmet Seçiniz --</option>
-                            </select>
-                            <div class="form-text">Ücret ve süre parantez içinde belirtilmiştir.</div>
-                        </div>
+    .top-right {
+        top: -2px;
+        right: -2px;
+        border-left: none;
+        border-bottom: none;
+        border-radius: 0 15px 0 0;
+    }
 
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Tarih</label>
-                            <input type="date" name="date" class="form-control" required min="@DateTime.Now.ToString("yyyy-MM-dd")" />
-                        </div>
+    .bottom-left {
+        bottom: -2px;
+        left: -2px;
+        border-right: none;
+        border-top: none;
+        border-radius: 0 0 0 15px;
+    }
 
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Saat</label>
-                            <input type="time" name="time" class="form-control" required />
-                            <div class="form-text">Lütfen salonun çalışma saatleri içinde bir saat seçiniz.</div>
-                        </div>
+    /* Hoca Bilgi Kartı */
+    .trainer-info-box {
+        background: linear-gradient(90deg, rgba(0,255,255,0.1), rgba(0,0,0,0));
+        border-left: 4px solid var(--neon-blue);
+        padding: 15px 20px;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
 
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-success btn-lg">
-                                <i class="fas fa-check-circle me-2"></i> Randevuyu Onayla
-                            </button>
-                            <a href="/" class="btn btn-link text-muted mt-2">İptal</a>
-                        </div>
-                    </form>
+    .trainer-name {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.5rem;
+        color: #fff;
+        margin: 0;
+        text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    }
 
+    .gym-name {
+        color: var(--neon-purple);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Form Elemanları */
+    .form-label {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        font-family: 'Rajdhani', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .cyber-input {
+        background: #000;
+        border: 1px solid #444;
+        color: var(--neon-blue);
+        padding: 15px;
+        border-radius: 8px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.1rem;
+        width: 100%;
+        transition: 0.3s;
+    }
+
+        .cyber-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            outline: none;
+        }
+
+    /* Tarih ve Saat Kutuları Yan Yana */
+    .date-time-row {
+        display: flex;
+        gap: 20px;
+    }
+
+    .date-time-col {
+        flex: 1;
+    }
+
+    /* Butonlar */
+    .btn-confirm {
+        background: linear-gradient(90deg, #00ff00, #008000);
+        color: #000;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: bold;
+        text-transform: uppercase;
+        padding: 15px;
+        border-radius: 5px;
+        border: none;
+        width: 100%;
+        margin-top: 20px;
+        font-size: 1.1rem;
+        transition: 0.3s;
+        box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+    }
+
+        .btn-confirm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
+            color: #000;
+        }
+
+    .btn-cancel {
+        display: block;
+        text-align: center;
+        margin-top: 15px;
+        color: #ff4444;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: 0.3s;
+    }
+
+        .btn-cancel:hover {
+            color: #ff0000;
+            text-shadow: 0 0 5px #ff0000;
+        }
+
+    /* Input İkonları */
+    .input-icon-wrapper {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #666;
+        pointer-events: none; /* Tıklamayı engelleme */
+    }
+
+    /* Hata Mesajı */
+    .alert-cyber {
+        background: rgba(255, 0, 0, 0.1);
+        border: 1px solid red;
+        color: #ff5555;
+        padding: 10px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="appointment-container">
+    <div class="cyber-form-card">
+        <div class="corner-decor top-right"></div>
+        <div class="corner-decor bottom-left"></div>
+
+        <h2 class="text-center text-white mb-4" style="font-family:'Orbitron', sans-serif;">SİSTEM BAĞLANTISI</h2>
+
+        <div class="trainer-info-box">
+            <div>
+                <h3 class="trainer-name">@ViewBag.TrainerName</h3>
+                <span class="gym-name"><i class="fas fa-map-marker-alt me-2"></i>@ViewBag.GymName</span>
+            </div>
+            <i class="fas fa-user-astronaut fa-2x text-white-50"></i>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert-cyber">
+                <i class="fas fa-exclamation-triangle me-2"></i> @ViewBag.Error
+            </div>
+        }
+
+        <form asp-action="Make" method="post">
+            <input type="hidden" name="trainerId" value="@ViewBag.TrainerId" />
+
+            <div class="mb-4">
+                <label class="form-label">EĞİTİM PROGRAMI (HİZMET)</label>
+                <div class="input-icon-wrapper">
+                    <select name="gymServiceId" class="cyber-input form-select" asp-items="ViewBag.Services" required>
+                        <option value="">-- PROGRAM SEÇ --</option>
+                    </select>
                 </div>
             </div>
-        </div>
+
+            <div class="date-time-row mb-4">
+                <div class="date-time-col">
+                    <label class="form-label">TARİH SEÇİMİ</label>
+                    <div class="input-icon-wrapper">
+                        <input type="date" name="date" id="dateInput" class="cyber-input" required />
+                        <i class="fas fa-calendar-alt input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="date-time-col">
+                    <label class="form-label">BAŞLANGIÇ SAATİ</label>
+                    <div class="input-icon-wrapper">
+                        <input type="time" name="time" class="cyber-input" required />
+                        <i class="fas fa-clock input-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-confirm">
+                RANDEVUYU ONAYLA <i class="fas fa-check-circle ms-2"></i>
+            </button>
+
+            <a href="/Trainer/Index" class="btn-cancel">
+                <i class="fas fa-times me-1"></i> İŞLEMİ İPTAL ET
+            </a>
+        </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Sayfa yüklendiğinde Tarih alanının minimum değerini BUGÜN yap
+        document.addEventListener('DOMContentLoaded', function() {
+            var today = new Date().toISOString().split('T')[0];
+            document.getElementById("dateInput").setAttribute('min', today);
+        });
+    </script>
+}

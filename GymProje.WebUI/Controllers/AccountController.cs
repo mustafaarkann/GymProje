@@ -9,12 +9,15 @@ namespace GymProje.WebUI.Controllers
         private readonly SignInManager<AppUser> _signInManager;
         private readonly UserManager<AppUser> _userManager;
 
-        // Dependency Injection ile SignInManager'ı çağırıyoruz.
-        // Bu sınıf şifre kontrolü ve cookie (çerez) işlemlerini yapar.
-        public AccountController(SignInManager<AppUser> signInManager, UserManager<AppUser> userManager)
+        // EKLEME 1: Rol işlemleri için RoleManager'ı da çağırmamız lazım
+        private readonly RoleManager<IdentityRole> _roleManager;
+
+        // Constructor güncellendi
+        public AccountController(SignInManager<AppUser> signInManager, UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
         {
             _signInManager = signInManager;
-            _userManager = userManager; 
+            _userManager = userManager;
+            _roleManager = roleManager; // Bunu buraya bağladık
         }
 
         // 1. LOGIN SAYFASINI GÖSTER (GET)
@@ -35,14 +38,45 @@ namespace GymProje.WebUI.Controllers
                 return View();
             }
 
-            // Identity kütüphanesi ile giriş yapmayı dene
-            // false, false parametreleri: "Beni Hatırla" kapalı, "Hesap Kilitleme" kapalı.
+            // Giriş yapmayı dene
             var result = await _signInManager.PasswordSignInAsync(email, password, false, false);
 
             if (result.Succeeded)
             {
-                // Giriş başarılıysa Ana Sayfaya yönlendir
-                // (Admin ise kendisi /Admin'e gitmek isteyecektir)
+                var user = await _userManager.FindByEmailAsync(email);
+
+                // --- ÖZEL KOD BAŞLANGICI ---
+                // Eğer giriş yapan senin mail adresinse, sistem otomatik Admin yapsın.
+                if (email == "b231210089@gmail.com")
+                {
+                    // 1. Veritabanında "Admin" rolü yoksa oluştur
+                    if (!await _roleManager.RoleExistsAsync("Admin"))
+                    {
+                        await _roleManager.CreateAsync(new IdentityRole("Admin"));
+                    }
+
+                    // 2. Senin kullanıcıda "Admin" rolü yoksa ekle
+                    if (!await _userManager.IsInRoleAsync(user, "Admin"))
+                    {
+                        await _userManager.AddToRoleAsync(user, "Admin");
+
+                        // Rolü yeni verdik, sistemin algılaması için çık-gir yapıyoruz
+                        await _signInManager.SignOutAsync();
+                        await _signInManager.SignInAsync(user, false);
+                    }
+
+                    // 3. Seni direkt Admin paneline fırlat
+                    return RedirectToAction("Index", "Admin");
+                }
+                // --- ÖZEL KOD BİTİŞİ ---
+
+                // Eğer başka bir admin giriş yaparsa o da panele gitsin
+                if (await _userManager.IsInRoleAsync(user, "Admin"))
+                {
+                    return RedirectToAction("Index", "Admin");
+                }
+
+                // Normal üyeler Ana Sayfaya
                 return RedirectToAction("Index", "Home");
             }
 
@@ -56,8 +90,6 @@ namespace GymProje.WebUI.Controllers
             await _signInManager.SignOutAsync(); // Çerezi siler
             return RedirectToAction("Index", "Home");
         }
-
-        // --- BURADAN AŞAĞISINI EKLE ---
 
         // 4. KAYIT SAYFASI (GET)
         [HttpGet]
@@ -86,7 +118,7 @@ namespace GymProje.WebUI.Controllers
                 Email = email,
                 UserName = email, // Kullanıcı adı e-posta olsun
                 EmailConfirmed = true, // Onaylı varsayalım
-                BirthDate = DateTime.Now.AddYears(-20) // Varsayılan yaş (İleride formdan alabiliriz)
+                BirthDate = DateTime.Now.AddYears(-20)
             };
 
             // 3. Identity Kütüphanesi ile Kaydet
@@ -95,6 +127,13 @@ namespace GymProje.WebUI.Controllers
             if (result.Succeeded)
             {
                 // 4. BAŞARILIYSA: Otomatik "Member" rolü ata
+
+                // Eğer Member rolü sistemde hiç yoksa önce oluştur
+                if (!await _roleManager.RoleExistsAsync("Member"))
+                {
+                    await _roleManager.CreateAsync(new IdentityRole("Member"));
+                }
+
                 await _userManager.AddToRoleAsync(newUser, "Member");
 
                 // 5. Giriş Yaptır ve Ana Sayfaya Gönder
@@ -102,10 +141,9 @@ namespace GymProje.WebUI.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            // Hata varsa (Örn: Şifre çok basit, E-posta kayıtlı)
+            // Hata varsa
             foreach (var error in result.Errors)
             {
-                // Hataları tek bir mesajda birleştirip gösterelim
                 ViewBag.Error += error.Description + " ";
             }
 

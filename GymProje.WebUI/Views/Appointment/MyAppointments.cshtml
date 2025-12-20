@@ -1,78 +1,236 @@
 ﻿@model IEnumerable<GymProje.Entity.Entities.Appointment>
 
 @{
-    ViewData["Title"] = "Randevularım";
+    ViewData["Title"] = "Görev Kayıtları";
 }
 
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold text-primary"><i class="fas fa-calendar-alt me-2"></i>Randevu Geçmişim</h2>
-        <a href="/#trainers" class="btn btn-success rounded-pill shadow-sm">
-            <i class="fas fa-plus me-1"></i> Yeni Randevu Al
+<style>
+    /* --- SAYFAYA ÖZEL CYBER STİLLER --- */
+
+    /* Ana Kart */
+    .cyber-card {
+        background: rgba(15, 15, 25, 0.9);
+        border: 1px solid #333;
+        border-top: 2px solid var(--neon-purple); /* Üst taraf mor */
+        border-bottom: 2px solid var(--neon-blue); /* Alt taraf mavi */
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        border-radius: 15px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        margin-top: 30px;
+    }
+
+    /* Başlık Alanı */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 20px;
+    }
+
+    .cyber-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2rem;
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px var(--neon-blue);
+        margin: 0;
+    }
+
+    /* Tablo Tasarımı */
+    .cyber-table {
+        width: 100%;
+        color: #fff;
+        border-collapse: separate;
+        border-spacing: 0 10px; /* Satırlar arası boşluk */
+    }
+
+        .cyber-table thead th {
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            border: none;
+            padding: 15px;
+            letter-spacing: 1px;
+        }
+
+        .cyber-table tbody tr {
+            background: rgba(255, 255, 255, 0.03);
+            transition: 0.3s;
+        }
+
+            .cyber-table tbody tr:hover {
+                background: rgba(0, 255, 255, 0.1); /* Hover olunca mavi parlar */
+                transform: scale(1.01);
+                box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+            }
+
+        .cyber-table td {
+            padding: 20px 15px;
+            border: none;
+            vertical-align: middle;
+            font-size: 1rem;
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+            /* İlk ve Son Kenarlar Yuvarlak Olsun */
+            .cyber-table td:first-child {
+                border-left: 2px solid var(--neon-purple);
+                border-radius: 10px 0 0 10px;
+            }
+
+            .cyber-table td:last-child {
+                border-right: 2px solid var(--neon-blue);
+                border-radius: 0 10px 10px 0;
+            }
+
+    /* Buton */
+    .btn-create {
+        background: linear-gradient(90deg, var(--neon-purple), #8a2be2);
+        color: #fff;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 0 15px rgba(255, 0, 255, 0.4);
+        transition: 0.3s;
+        text-decoration: none;
+    }
+
+        .btn-create:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+            color: #fff;
+        }
+
+    /* Durum Etiketleri (Badge) */
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-waiting {
+        background: rgba(255, 165, 0, 0.2);
+        color: orange;
+        border: 1px solid orange;
+    }
+
+    .status-approved {
+        background: rgba(0, 255, 0, 0.2);
+        color: #00ff00;
+        border: 1px solid #00ff00;
+        box-shadow: 0 0 10px rgba(0,255,0,0.3);
+    }
+
+    .status-cancelled {
+        background: rgba(255, 0, 0, 0.2);
+        color: #ff4444;
+        border: 1px solid #ff4444;
+    }
+
+    /* Boş Durum İkonu */
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: rgba(255,255,255,0.3);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        color: rgba(255,255,255,0.1);
+    }
+</style>
+
+<div class="cyber-card">
+    <div class="page-header">
+        <div>
+            <h2 class="cyber-title"><i class="fas fa-calendar-alt me-3"></i>Randevu Geçmişim</h2>
+            <small class="text-muted">Antrenman programının kayıtları aşağıdadır.</small>
+        </div>
+        <a asp-controller="Trainer" asp-action="Index" class="btn-create">
+            <i class="fas fa-plus me-2"></i> Yeni Randevu Al
         </a>
     </div>
 
-    <div class="card shadow border-0">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
-                        <tr>
-                            <th class="ps-4">Tarih</th>
-                            <th>Saat</th>
-                            <th>Antrenör</th>
-                            <th>Hizmet</th>
-                            <th>Durum</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td class="ps-4 fw-bold">@item.AppointmentDate.ToString("dd.MM.yyyy")</td>
-                                <td>@item.StartTime.ToString(@"hh\:mm") - @item.EndTime.ToString(@"hh\:mm")</td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
-                                            @item.Trainer?.FullName.Substring(0, 1)
-                                        </div>
-                                        @item.Trainer?.FullName
-                                    </div>
-                                </td>
-                                <td>@item.GymService?.Service?.Name</td>
-                                <td>
-                                    @if (item.Status == GymProje.Entity.Entities.AppointmentStatus.Pending)
-                                    {
-                                        <span class="badge bg-warning text-dark">Onay Bekliyor</span>
-                                    }
-                                    else if (item.Status == GymProje.Entity.Entities.AppointmentStatus.Confirmed)
-                                    {
-                                        <span class="badge bg-success">Onaylandı</span>
-                                    }
-                                    else if (item.Status == GymProje.Entity.Entities.AppointmentStatus.Cancelled)
-                                    {
-                                        <span class="badge bg-danger">İptal Edildi</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Tamamlandı</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-
-                        @if (!Model.Any())
-                        {
-                            <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="fas fa-calendar-times fa-3x mb-3 text-secondary"></i><br>
-                                    Henüz hiç randevu almadınız.
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fas fa-history empty-icon"></i>
+            <h3>HENÜZ KAYIT BULUNAMADI</h3>
+            <p>Antrenman serüvenine başlamak için yeni bir randevu oluştur.</p>
         </div>
-    </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Saat</th>
+                        <th>Antrenör</th>
+                        <th>Hizmet</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-white">
+                                <i class="far fa-calendar me-2 text-info"></i>
+                                @item.AppointmentDate.ToString("dd MMMM yyyy")
+                            </td>
+
+                            <td>
+                                <i class="far fa-clock me-2 text-warning"></i>
+                                @item.StartTime.ToString(@"hh\:mm") - @item.EndTime.ToString(@"hh\:mm")
+                            </td>
+
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-dark border border-info d-flex justify-content-center align-items-center me-2" style="width:35px; height:35px;">
+                                        <i class="fas fa-user-ninja text-info"></i>
+                                    </div>
+                                    <span>@item.Trainer.FullName</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="text-white-50">@item.GymService?.Service?.Name</span>
+                            </td>
+
+                            <td>
+                                @if (item.Status.ToString() == "Pending")
+                                {
+                                    <span class="status-badge status-waiting">Bekliyor</span>
+                                }
+                                else if (item.Status.ToString() == "Confirmed")
+                                {
+                                    <span class="status-badge status-approved">Onaylandı</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-cancelled">İptal</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>

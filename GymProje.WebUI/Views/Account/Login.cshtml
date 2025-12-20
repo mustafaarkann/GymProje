@@ -1,42 +1,194 @@
 ﻿@{
-    ViewData["Title"] = "Giriş Yap";
+    Layout = null;
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-4">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white text-center">
-                    <h4>Giriş Yap</h4>
-                </div>
-                <div class="card-body">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giriş Yap - Cyber Gym</title>
 
-                    @if (ViewBag.Error != null)
-                    {
-                        <div class="alert alert-danger">
-                            @ViewBag.Error
-                        </div>
-                    }
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
-                    <form asp-action="Login" method="post">
-                        <div class="mb-3">
-                            <label class="form-label">E-Posta Adresi</label>
-                            <input type="email" name="email" class="form-control" required placeholder="ornek@sakarya.edu.tr" />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Şifre</label>
-                            <input type="password" name="password" class="form-control" required />
-                        </div>
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-success">Giriş Yap</button>
-                        </div>
-                    </form>
+    <style>
+        /* --- CYBERPUNK CSS (Register ile Birebir Uyumlu) --- */
+        body {
+            background-color: #050505;
+            background-image: linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+            overflow: hidden;
+        }
 
-                </div>
-                <div class="card-footer text-center">
-                    <small>Henüz üye değil misiniz? <a href="#">Kayıt Ol</a></small>
-                </div>
+            /* Arka Plan Işıkları */
+            body::before {
+                content: '';
+                position: absolute;
+                width: 400px;
+                height: 400px;
+                background: radial-gradient(circle, rgba(138, 43, 226, 0.3) 0%, rgba(0,0,0,0) 70%);
+                top: -100px;
+                left: -100px;
+                z-index: -1;
+                filter: blur(80px);
+            }
+
+            body::after {
+                content: '';
+                position: absolute;
+                width: 400px;
+                height: 400px;
+                background: radial-gradient(circle, rgba(0, 255, 255, 0.2) 0%, rgba(0,0,0,0) 70%);
+                bottom: -100px;
+                right: -100px;
+                z-index: -1;
+                filter: blur(80px);
+            }
+
+        /* Kart Tasarımı */
+        .login-card {
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid #333;
+            border-left: 2px solid #00ffff;
+            border-right: 2px solid #ff00ff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0,0,0,0.5);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .cyber-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+
+        .cyber-subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        /* Inputlar */
+        .form-control {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #444;
+            color: #00ffff;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+        }
+
+            .form-control:focus {
+                background: rgba(0, 0, 0, 0.7);
+                border-color: #00ffff;
+                box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+                color: #fff;
+            }
+
+            .form-control::placeholder {
+                color: rgba(255, 255, 255, 0.3);
+            }
+
+        /* Buton */
+        .btn-neon {
+            background: linear-gradient(90deg, #ff00ff, #8a2be2);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.4);
+        }
+
+            .btn-neon:hover {
+                transform: scale(1.02);
+                box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+                color: #fff;
+            }
+
+        /* Hata Kutusu (ViewBag.Error için) */
+        .alert-cyber {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff0000;
+            color: #ff4444;
+            font-size: 0.9rem;
+            padding: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.2);
+            text-align: left;
+        }
+
+        .cyber-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+            .cyber-link:hover {
+                color: #00ffff;
+                text-shadow: 0 0 5px #00ffff;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h1 class="cyber-title">GYM PROJE</h1>
+        <p class="cyber-subtitle">SİSTEME GİRİŞ YAP</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert-cyber">
+                <i class="fas fa-exclamation-triangle me-2"></i> @ViewBag.Error
             </div>
+        }
+
+        <form asp-action="Login" method="post">
+
+            <div class="mb-3">
+                <input type="email" name="email" class="form-control" required placeholder="E-POSTA ADRESİ" autocomplete="off" />
+            </div>
+
+            <div class="mb-3">
+                <input type="password" name="password" class="form-control" required placeholder="ŞİFRE" />
+            </div>
+
+            <button type="submit" class="btn btn-neon">
+                GİRİŞ YAP <i class="fas fa-bolt ms-2"></i>
+            </button>
+        </form>
+
+        <div class="mt-4">
+            <small class="text-white-50">Hesabın yok mu?</small><br>
+            <a href="/Account/Register" class="cyber-link">YENİ HESAP OLUŞTUR</a>
         </div>
     </div>
-</div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

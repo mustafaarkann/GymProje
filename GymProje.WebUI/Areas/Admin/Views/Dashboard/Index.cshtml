@@ -1,193 +1,231 @@
 ﻿@model IEnumerable<GymProje.Entity.Entities.Appointment>
 
 @{
-    ViewData["Title"] = "Yönetim Paneli";
+    ViewData["Title"] = "Komuta Merkezi";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
 }
 
 <style>
-    /* KARTLARA ÖZEL MODERN STİL */
-    .dashboard-card {
-        border: none;
+    /* İstatistik Kartları */
+    .stat-card {
+        background: rgba(20, 20, 30, 0.6);
+        border: 1px solid rgba(255,255,255,0.1);
         border-radius: 15px;
-        color: white;
+        padding: 25px;
         position: relative;
         overflow: hidden;
-        transition: transform 0.3s;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: 0.3s;
+        backdrop-filter: blur(5px);
     }
 
-        .dashboard-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-        }
-
-        .dashboard-card .card-body {
-            position: relative;
-            z-index: 2;
-        }
-
-        .dashboard-card i {
+        .stat-card::before {
+            content: '';
             position: absolute;
-            right: 15px;
-            bottom: 15px;
-            font-size: 5rem;
-            opacity: 0.2; /* Silik arka plan ikonu */
-            z-index: 1;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--card-color);
+            box-shadow: 0 0 15px var(--card-color);
         }
 
-    /* Renk Gradyanları */
-    .bg-gradient-primary {
-        background: linear-gradient(45deg, #4e73df, #224abe);
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(20, 20, 30, 0.9);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-color: var(--card-color);
+        }
+
+    .stat-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.6);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
     }
 
-    .bg-gradient-success {
-        background: linear-gradient(45deg, #1cc88a, #13855c);
+    .stat-value {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
     }
 
-    .bg-gradient-info {
-        background: linear-gradient(45deg, #36b9cc, #258391);
+    .stat-icon {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 3rem;
+        color: var(--card-color);
+        opacity: 0.2;
     }
 
-    .bg-gradient-warning {
-        background: linear-gradient(45deg, #f6c23e, #dda20a);
+    /* Tablo Tasarımı */
+    .cyber-table-container {
+        background: rgba(10, 10, 15, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 30px;
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.05);
     }
+
+    .cyber-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 15px;
+    }
+
+    .cyber-title {
+        font-family: 'Orbitron', sans-serif;
+        color: var(--neon-blue);
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .table-dark-custom {
+        --bs-table-bg: transparent;
+        --bs-table-color: #ccc;
+        --bs-table-border-color: rgba(255,255,255,0.1);
+    }
+
+        .table-dark-custom th {
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .table-dark-custom td {
+            vertical-align: middle;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+        }
+
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-pending {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+        border: 1px solid #ffc107;
+    }
+
+    .status-confirmed {
+        background: rgba(10, 255, 10, 0.2);
+        color: #0aff0a;
+        border: 1px solid #0aff0a;
+    }
+
+    .status-cancelled {
+        background: rgba(255, 0, 60, 0.2);
+        color: #ff003c;
+        border: 1px solid #ff003c;
+    }
+
 </style>
 
-<div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800 fw-bold">Gösterge Paneli</h1>
-    <a href="/" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
-        <i class="fas fa-globe fa-sm text-white-50 me-1"></i> Siteyi Görüntüle
-    </a>
-</div>
-
 <div class="row">
-
     <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card dashboard-card bg-gradient-primary h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs fw-bold text-uppercase mb-1" style="opacity:0.8;">Toplam Salon</div>
-                        <div class="h2 mb-0 fw-bold">@ViewBag.GymCount</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-building"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card" style="--card-color: var(--neon-blue)">
+            <div class="stat-title">Aktif Üsler (Salonlar)</div>
+            <div class="stat-value">@ViewBag.GymCount</div>
+            <i class="fas fa-building stat-icon"></i>
         </div>
     </div>
 
     <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card dashboard-card bg-gradient-success h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs fw-bold text-uppercase mb-1" style="opacity:0.8;">Eğitmen Sayısı</div>
-                        <div class="h2 mb-0 fw-bold">@ViewBag.TrainerCount</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-dumbbell"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card" style="--card-color: var(--neon-purple)">
+            <div class="stat-title">Operatif Personel</div>
+            <div class="stat-value">@ViewBag.TrainerCount</div>
+            <i class="fas fa-dumbbell stat-icon"></i>
         </div>
     </div>
 
     <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card dashboard-card bg-gradient-info h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs fw-bold text-uppercase mb-1" style="opacity:0.8;">Hizmet Çeşidi</div>
-                        <div class="h2 mb-0 fw-bold">@ViewBag.ServiceCount</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-list"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card" style="--card-color: var(--neon-green)">
+            <div class="stat-title">Protokol Sayısı</div>
+            <div class="stat-value">@ViewBag.ServiceCount</div>
+            <i class="fas fa-list stat-icon"></i>
         </div>
     </div>
 
     <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card dashboard-card bg-gradient-warning h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs fw-bold text-uppercase mb-1" style="opacity:0.8;">Onay Bekleyen</div>
-                        <div class="h2 mb-0 fw-bold">@ViewBag.PendingAppointments</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card" style="--card-color: var(--neon-red)">
+            <div class="stat-title">Bekleyen Görevler</div>
+            <div class="stat-value">@ViewBag.PendingAppointments</div>
+            <i class="fas fa-clock stat-icon"></i>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <div class="col-lg-12 mb-4">
-        <div class="card shadow mb-4">
-            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between bg-white">
-                <h6 class="m-0 font-weight-bold text-primary">
-                    <i class="fas fa-history me-2"></i>Son Gelen Randevu Talepleri
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover" width="100%" cellspacing="0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Üye Adı</th>
-                                <th>Antrenör</th>
-                                <th>Tarih</th>
-                                <th>Saat</th>
-                                <th>Durum</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td class="fw-bold">@item.AppUser?.FirstName @item.AppUser?.LastName</td>
-                                    <td>
-                                        <span class="badge bg-secondary">@item.Trainer?.FullName</span>
-                                    </td>
-                                    <td>@item.AppointmentDate.ToString("dd.MM.yyyy")</td>
-                                    <td>@item.StartTime.ToString(@"hh\:mm")</td>
-                                    <td>
-                                        @if (item.Status == GymProje.Entity.Entities.AppointmentStatus.Pending)
-                                        {
-                                            <span class="badge bg-warning text-dark">Bekliyor</span>
-                                        }
-                                        else if (item.Status == GymProje.Entity.Entities.AppointmentStatus.Confirmed)
-                                        {
-                                            <span class="badge bg-success">Onaylı</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-danger">İptal</span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
+<div class="cyber-table-container">
+    <div class="cyber-header">
+        <h4 class="cyber-title"><i class="fas fa-satellite-dish me-2"></i>SON GELEN SİNYALLER (RANDEVULAR)</h4>
+        <a href="/Admin/Appointment" class="btn btn-sm btn-outline-light" style="border-color:var(--neon-blue); color:var(--neon-blue)">TÜMÜNÜ GÖR</a>
+    </div>
 
-                            @if (!Model.Any())
+    <div class="table-responsive">
+        <table class="table table-dark-custom table-hover">
+            <thead>
+                <tr>
+                    <th>Üye Kimliği</th>
+                    <th>Atanan Personel</th>
+                    <th>Operasyon Tarihi</th>
+                    <th>Saat</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-white">@item.AppUser?.FirstName @item.AppUser?.LastName</td>
+                        <td>
+                            <i class="fas fa-user-tie text-muted me-2"></i> @item.Trainer?.FullName
+                        </td>
+                        <td>@item.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                        <td style="color:var(--neon-blue); font-weight:bold;">@item.StartTime.ToString(@"hh\:mm")</td>
+                        <td>
+                            @if (item.Status == GymProje.Entity.Entities.AppointmentStatus.Pending)
                             {
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">
-                                        <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
-                                        Henüz randevu talebi yok.
-                                    </td>
-                                </tr>
+                                <span class="status-badge status-pending">BEKLİYOR</span>
                             }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+                            else if (item.Status == GymProje.Entity.Entities.AppointmentStatus.Confirmed)
+                            {
+                                <span class="status-badge status-confirmed">ONAYLANDI</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-cancelled">İPTAL</span>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x mb-3" style="color:rgba(255,255,255,0.1)"></i>
+                            <p class="text-muted">Şu an işlenecek veri bulunamadı.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>

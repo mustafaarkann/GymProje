@@ -1,10 +1,13 @@
 using GymProje.Data.Context;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace GymProje.WebUI.Controllers
 {
+
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly AppDbContext _context;

@@ -28,6 +28,7 @@ builder.Services.AddIdentity<GymProje.Entity.Entities.AppUser, Microsoft.AspNetC
 
 // Gemini Servisini ve HttpClient'ý sisteme ekliyoruz
 builder.Services.AddHttpClient<GymProje.WebUI.Services.GeminiService>();
+builder.Services.AddHttpClient<GymProje.WebUI.Services.HuggingFaceService>();
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 

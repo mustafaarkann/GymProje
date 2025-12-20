@@ -1,51 +1,153 @@
 ﻿@model GymProje.Entity.Entities.Trainer
 
 @{
-    ViewData["Title"] = "Yeni Antrenör Ekle";
+    ViewData["Title"] = "Yeni Personel Ekle";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow">
-            <div class="card-header bg-warning text-dark">
-                <h5 class="mb-0">Yeni Eğitmen Kaydı</h5>
+<style>
+    .form-container {
+        background: rgba(15, 20, 30, 0.95);
+        border: 1px solid var(--neon-green);
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 0 30px rgba(10, 255, 10, 0.1);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .form-header h3 {
+        font-family: 'Orbitron', sans-serif;
+        color: var(--neon-green);
+        text-align: center;
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 20px;
+    }
+
+    .cyber-label {
+        color: var(--neon-green);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .cyber-input {
+        background: rgba(0,0,0,0.5);
+        border: 1px solid #333;
+        color: #fff;
+        padding: 12px;
+        border-radius: 5px;
+        width: 100%;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 1.1rem;
+    }
+
+        .cyber-input:focus {
+            border-color: var(--neon-green);
+            background: rgba(10, 255, 10, 0.05);
+            outline: none;
+        }
+
+    /* Custom File Upload */
+    .file-upload-wrapper {
+        position: relative;
+        border: 2px dashed #444;
+        padding: 20px;
+        text-align: center;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .file-upload-wrapper:hover {
+            border-color: var(--neon-green);
+            background: rgba(10, 255, 10, 0.05);
+        }
+
+    .btn-cyber-submit {
+        background: linear-gradient(90deg, var(--neon-green), #004d00);
+        border: none;
+        color: #fff;
+        padding: 12px 30px;
+        font-family: 'Orbitron', sans-serif;
+        width: 100%;
+        margin-top: 20px;
+        transition: 0.3s;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+        .btn-cyber-submit:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+    .btn-back {
+        color: #aaa;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 15px;
+    }
+
+        .btn-back:hover {
+            color: #fff;
+        }
+</style>
+
+<div class="form-container">
+    <div class="form-header">
+        <h3><i class="fas fa-user-plus me-2"></i> YENİ ANTRENÖR KAYDI</h3>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <label class="cyber-label">AD SOYAD</label>
+                <input asp-for="FullName" class="cyber-input" placeholder="Örn: Ahmet Yılmaz" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
             </div>
-            <div class="card-body">
-                <form asp-action="Create" method="post" enctype="multipart/form-data">
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Ad Soyad</label>
-                            <input asp-for="FullName" class="form-control" />
-                            <span asp-validation-for="FullName" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Uzmanlık Alanı</label>
-                            <input asp-for="Specialty" class="form-control" placeholder="Örn: Fitness, Pilates" />
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Çalışacağı Salon</label>
-                        <select asp-for="GymId" class="form-select" asp-items="ViewBag.Gyms">
-                            <option value="">-- Bir Salon Seçiniz --</option>
-                        </select>
-                        <span asp-validation-for="GymId" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Profil Fotoğrafı</label>
-                        <input type="file" name="file" class="form-control" accept="image/*" />
-                        <div class="form-text">Jpg veya Png formatında yükleyiniz.</div>
-                    </div>
-
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-warning">Kaydet</button>
-                        <a asp-action="Index" class="btn btn-secondary">İptal</a>
-                    </div>
-                </form>
+            <div class="col-md-6 mb-4">
+                <label class="cyber-label">UZMANLIK ALANI</label>
+                <input asp-for="Specialty" class="cyber-input" placeholder="Örn: Bodybuilding, Yoga" />
             </div>
         </div>
-    </div>
+
+        <div class="mb-4">
+            <label class="cyber-label">GÖREV YERİ (ŞUBE)</label>
+            <select asp-for="GymId" class="cyber-input form-select" asp-items="ViewBag.Gyms">
+                <option value="">-- Şube Seçiniz --</option>
+            </select>
+            <span asp-validation-for="GymId" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label class="cyber-label">PROFİL FOTOĞRAFI</label>
+            <div class="file-upload-wrapper" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-camera fa-2x mb-2" style="color:var(--neon-green)"></i>
+                <p class="text-muted mb-0" id="fileNameDisplay">Fotoğraf yüklemek için tıklayın (JPG/PNG)</p>
+                <input type="file" name="file" id="fileInput" class="d-none" accept="image/*" onchange="showFileName(this)" />
+            </div>
+        </div>
+
+        <button type="submit" class="btn-cyber-submit">
+            <i class="fas fa-save me-2"></i> PERSONELİ KAYDET
+        </button>
+
+        <div class="text-center">
+            <a asp-action="Index" class="btn-back"><i class="fas fa-arrow-left me-1"></i> Listeye Dön</a>
+        </div>
+    </form>
 </div>
+
+@section Scripts {
+    <script>
+        function showFileName(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById('fileNameDisplay').innerText = input.files[0].name;
+                document.getElementById('fileNameDisplay').style.color = "var(--neon-green)";
+            }
+        }
+    </script>
+}
